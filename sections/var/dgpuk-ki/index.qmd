@@ -1,0 +1,534 @@
+---
+pagetitle: "llm-content-analysis.com – DGPuK Show & Tell"
+lang: de
+format:
+  workshop-revealjs:
+    css: talk.css
+    slide-number: false
+    code-line-numbers: false
+---
+
+## {.title-slide}
+
+::: {.columns}
+
+::: {.column width="40%"}
+![](../../../img/transformer_laptop.png)
+:::
+
+::: {.column width="60%"}
+::: {.title-slide-heading}
+llm-content-analysis.com
+:::
+
+::: {.title-slide-subheading}
+Tutorials zur Nutzung gebrauchsfertiger, Open Source Large Language Models für die standardisierte Inhaltsanalyse
+:::
+
+<br>
+
+*Felix Dietrich (JGU Mainz)<br>
+Daniel Possler (HMTM Hannover)*
+
+DGPuK AG KI · Show & Tell · 27. November 2026
+:::
+
+:::
+
+## Bedarf wächst – aber der Einstieg ist anspruchsvoll
+
+::: {.problem}
+**Einsteiger\*innenfreundliche Tools und Tutorials** zur LLM-basierten Inhaltsanalyse sind **Mangelware** – gerade für die Lehre.
+:::
+
+::: {.evidence}
+::: {.incremental}
+- Das Interesse an automatisierter Inhaltsanalyse wächst rapide<br>[@haseComputationalTurnInterdisciplinary2023]{.cite}
+- Im Fach wird sie trotzdem selten eingesetzt – u. a., weil **einfach zu bedienende, leistungsstarke Tools fehlen**<br>[@trillingScalingContentAnalysis2018]{.cite}
+- LLMs können diese Lücke schließen: Sie sind **äußerst leistungsfähig** und codieren Texte sehr valide<br>[@laurerLessAnnotatingMore2024; @tornbergLargeLanguageModels2025; @viehmannInvestigatingOpinionsPublic2023; @widmannCreatingComparingDictionary2023]{.cite}
+- **Aber:** Einsteiger\*innenfreundliche, anwendungsorientierte Tutorials sind **Mangelware** (erst recht für deutsche Texte)<br>[@kroonAdvancingAutomatedContent2024; @posslerGebrauchsfertigeOpenSource2026]{.cite}
+:::
+:::
+
+## Zwei Zugangswege: Kommerzielle vs. Open Source LLMs
+
+::: {.citation .below-heading}
+[@demszkyUsingLargeLanguage2023]
+:::
+
+<table class="compare access">
+<thead>
+<tr><th></th><th>Kommerzielle LLMs<br><span class="th-sub">Chatbot oder API (z. B. ChatGPT, Gemini)</span></th><th class="llm">Open Source LLMs<br><span class="th-sub">Download oder eigener Server (z. B. Llama, Qwen, BERT)</span></th></tr>
+</thead>
+<tbody>
+<tr><th>Leistungsfähigkeit</th><td class="g">meist am höchsten</td><td class="m llm">teils geringer – holt aber schnell auf</td></tr>
+<tr><th>Einstieg</th><td class="g">keine Hardware, kaum Expertise nötig</td><td class="m llm">etwas mehr Expertise & Rechenleistung nötig</td></tr>
+<tr><th>Kosten</th><td class="b">pro Anfrage – schnell teuer</td><td class="m llm">kostenlos – Rechenleistung kann kosten</td></tr>
+<tr><th>Modellauswahl</th><td class="b">nur universelle Decoder-Modelle</td><td class="g llm">große Auswahl, inkl. schneller Encoder-Modelle</td></tr>
+<tr><th>Reproduzierbarkeit</th><td class="b">gering – Modelle ändern sich laufend</td><td class="g llm">hoch – exakte Version archivierbar</td></tr>
+<tr><th>Datenschutz</th><td class="b">heikel – Daten gehen an Anbieter</td><td class="g llm">gut – läuft auf eigener Infrastruktur</td></tr>
+</tbody>
+</table>
+
+## Wie nutzt man Open Source LLMs?
+
+Drei Entscheidungen – weitgehend unabhängig voneinander
+
+::::::: {.flip-deck}
+
+::::: {.flip-card .fragment fragment-index=1}
+:::: {.flip-inner}
+
+::: {.flip-front}
+[1 — Modell-Speicherort]{.flip-step}
+
+[📦]{.flip-icon}
+
+[Woher kommt das Modell?]{.flip-lead}
+
+Open Source LLMs werden auf **Model Hubs** veröffentlicht. Man lädt genau die benötigte Version herunter – und kann sie archivieren, was die Analyse reproduzierbar macht.
+:::
+
+::: {.flip-back}
+[1 — Modell-Speicherort]{.flip-step}
+
+- **Hugging Face** – der De-facto-Standard: Gewichte, Datensätze, Model Cards und Code zum Laden
+- **Ollama** pflegt eine eigene kuratierte Modellbibliothek für die lokale Nutzung
+- Alternativen (Kaggle, ModelScope, …) gibt es, sie sind aber deutlich kleiner
+:::
+
+::::
+:::::
+
+::::: {.flip-card .fragment fragment-index=2}
+:::: {.flip-inner}
+
+::: {.flip-front}
+[2 — Modell ausführen]{.flip-step}
+
+[⚙️]{.flip-icon}
+
+[Wessen Hardware rechnet?]{.flip-lead}
+
+Irgendwo muss eine **GPU (oder CPU) die Arbeit erledigen**. Dies bedingt eine Abwägung zwischen Kontrolle und Datenschutz auf der einen und Komfort und Kosten auf der anderen Seite.
+:::
+
+::: {.flip-back}
+[2 — Modell ausführen]{.flip-step}
+
+- **Lokal**: `transformers`, **Ollama** – bester Datenschutz, aber auf kleinere Modelle beschränkt
+- **Auf einem GPU-Server**: alles, was Python ausführt – **Google Colab**, der Cluster der eigenen Uni
+- **Über eine Cloud-API**: **Replicate**, **Chat AI** (GWDG) – keine Hardware nötig, oft Abrechnung nach Nutzung
+:::
+
+::::
+:::::
+
+::::: {.flip-card .fragment fragment-index=3}
+:::: {.flip-inner}
+
+::: {.flip-front}
+[3 — Interaktion]{.flip-step}
+
+[💬]{.flip-icon}
+
+[Wie kommen Texte hinein und Codes heraus?]{.flip-lead}
+
+Für die Inhaltsanalyse muss man **per Skript über den Korpus iterieren** statt zu chatten – also das Modell aus `R` oder `Python` ansteuern.
+:::
+
+::: {.flip-back}
+[3 — Interaktion]{.flip-step}
+
+- **Python**: `transformers` – Modelle direkt laden und ausführen
+- **R**: `ellmer` – eine Schnittstelle für Ollama und Cloud-APIs; `klaus` für Chat AI (GWDG)
+- **Chatbot-Oberflächen**: gut zum Ausprobieren, ungeeignet für reproduzierbares Codieren
+:::
+
+::::
+:::::
+
+:::::::
+
+::: {.flip-hint}
+Karte anklicken, um die konkrete Software zu sehen
+:::
+
+## Hier wollen wir Abhilfe schaffen
+
+::: {.below-heading .slide-sub}
+Illustratives Paper für Einsteiger\*innen, Online Tutorial-Sammlung und ein Workshop
+:::
+
+::: {.columns}
+
+::: {.column width="57%"}
+
+::: {.paper-head}
+[![](img/paper_cover.png){.paper-cover fig-alt="Erste Seite des Papers in der Publizistik"}](https://doi.org/10.1007/s11616-026-00942-w)
+
+::: {.paper-qr}
+![](img/qr-paper.svg){fig-alt="QR-Code zum Paper (doi.org/10.1007/s11616-026-00942-w)"}
+
+@posslerGebrauchsfertigeOpenSource2026, *Publizistik*
+:::
+:::
+
+::: {.contrib}
+::: {.fragment fragment-index=1}
+- Einführung in LLMs & die **Transformer-Architektur**
+:::
+::: {.fragment fragment-index=2}
+- **Drei Arten** gebrauchsfertiger LLMs zur Textcodierung
+:::
+::: {.fragment fragment-index=3}
+- **Potenziale & Grenzen** im Vergleich zu etablierten Verfahren
+:::
+::: {.fragment fragment-index=4}
+- **Hugging Face** als Forschungsinfrastruktur + schematische Anleitung
+:::
+::: {.fragment fragment-index=5}
+- **Beispielstudie** inkl. Validierung (Tonalität in Presse & Social Media)
+:::
+:::
+
+::: {.workshop-note .fragment fragment-index=6}
+🎓 Dazu gibt es auch einen **Workshop** – alle Materialien auf [llm-content-analysis.com]{.nowrap}
+:::
+
+:::
+
+::: {.column width="3%"}
+:::
+
+::: {.column width="40%" .paper-side}
+
+::: {.paper-fig .fragment fragment-index=2}
+<div class="pipeline de-pipeline">
+
+<div class="pipe-corpus">
+<div class="pipe-corpus-title">Große Mengen uncodierter Texte als Trainingsdaten</div>
+<div class="doc-grid">
+<div class="doc-stack"></div><div class="doc-stack"></div><div class="doc-stack"></div><div class="doc-stack"></div>
+<div class="doc-stack"></div><div class="doc-stack"></div><div class="doc-stack"></div><div class="doc-stack"></div>
+<div class="doc-stack"></div><div class="doc-stack"></div><div class="doc-stack"></div><div class="doc-stack"></div>
+</div>
+</div>
+
+<div class="pipe-arrow"></div>
+
+<div class="pipe-card">
+<div class="pipe-card-title">Transformer-Architektur</div>
+<div class="tf-inner">
+<div class="tf-input">Dies ist ein Text-Input</div>
+<div class="emb-group">
+<div class="emb-col emb-light"><div class="emb-run"><div class="emb-cell"></div><div class="emb-cell"></div><div class="emb-cell"></div></div><div class="emb-run"><div class="emb-cell"></div><div class="emb-cell"></div><div class="emb-cell"></div></div><div class="emb-run"><div class="emb-cell"></div><div class="emb-cell"></div><div class="emb-cell"></div></div></div>
+<div class="emb-label">Wort-<br>Embedding</div>
+</div>
+<div class="tf-arrow"></div>
+<div class="emb-group">
+<div class="emb-col emb-dark"><div class="emb-run"><div class="emb-cell"></div><div class="emb-cell"></div><div class="emb-cell"></div></div><div class="emb-run"><div class="emb-cell"></div><div class="emb-cell"></div><div class="emb-cell"></div></div><div class="emb-run"><div class="emb-cell"></div><div class="emb-cell"></div><div class="emb-cell"></div></div></div>
+<div class="emb-label">Positions-<br>Embedding</div>
+</div>
+<div class="tf-arrow"></div>
+<div class="layer-stack">
+<div class="layer-ghost g2"></div>
+<div class="layer-ghost g1"></div>
+<div class="layer-card">
+<div class="layer-block">Self-Attention</div>
+<div class="layer-block">Neuronales Netz</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="pipe-arrow"></div>
+
+<div class="pipe-card">
+<div class="pipe-card-title">Large Language<br>Model</div>
+<div class="llm-box llm-box-encoder">Generisches<br>Encoder-<br>Modell</div>
+<div class="llm-box llm-box-decoder">Universelles<br>Decoder-<br>Modell</div>
+</div>
+
+<div class="pipe-out">
+
+<div class="out-row">
+<div class="out-data">
+<div class="out-data-title">Kategoriespezifische<br>Trainingsdaten<br><em>(z. B. Tonalität)</em></div>
+<div class="doc-pair">
+<div class="doc-labeled"><span>Label</span></div>
+<div class="doc-labeled"><span>Label</span></div>
+</div>
+</div>
+<div class="out-arrow-short"></div>
+<div class="out-arrow-long"></div>
+<div class="out-box">Kategorie-<br>spezifisches<br>Encoder-Modell</div>
+</div>
+
+<div class="out-row">
+<div class="out-data">
+<div class="out-data-title">Aufgabenspezifische<br>Trainingsdaten<br><em>(z. B. NLI-Daten)</em></div>
+<div class="doc-pair">
+<div class="doc-labeled"><span>Task</span></div>
+<div class="doc-labeled"><span>Task</span></div>
+</div>
+</div>
+<div class="out-arrow-short"></div>
+<div class="out-arrow-long"></div>
+<div class="out-box">Aufgaben-<br>spezifisches<br>Encoder-Modell</div>
+</div>
+
+<div class="out-row out-row-plain">
+<div class="out-arrow-long"></div>
+<div class="out-box">Universelles<br>Decoder-Modell</div>
+</div>
+
+</div>
+
+</div>
+:::
+
+::: {.paper-tab .fragment fragment-index=3}
+<table class="compare">
+<thead>
+<tr><th></th><th>Manuelle<br>Codierung</th><th>Diktionär</th><th>Klassisches<br>ML</th><th class="llm">Gebrauchsfertige<br>LLMs</th></tr>
+</thead>
+<tbody>
+<tr><th>Leistungsfähigkeit</th><td class="g">hoch</td><td class="b">eher niedrig</td><td class="m">mittel</td><td class="g llm">hoch</td></tr>
+<tr><th>Transparenz</th><td class="g">eher hoch</td><td class="g">hoch</td><td class="b">eher gering</td><td class="b llm">eher gering</td></tr>
+<tr><th>Kosten</th><td class="b">hoch</td><td class="m">mittel</td><td class="m">mittel</td><td class="g llm">eher niedrig</td></tr>
+<tr><th>Skalierbarkeit</th><td class="b">niedrig</td><td class="g">hoch</td><td class="g">hoch</td><td class="g llm">mittel bis hoch</td></tr>
+<tr><th>Anpassungsfähigkeit</th><td class="g">hoch</td><td class="g">hoch</td><td class="b">eher gering</td><td class="m llm">gering bzw. hoch<br>(je nach Modell)</td></tr>
+<tr><th>Zugänglichkeit</th><td class="g">hoch</td><td class="g">hoch</td><td class="g">eher hoch</td><td class="g llm">mittel bis hoch</td></tr>
+</tbody>
+</table>
+
+::: {.compare-legend}
+<span class="sw" style="background: rgba(152,151,26,.22)"></span>Stärke <span class="sw" style="background: rgba(0,0,0,.06)"></span>mittel <span class="sw" style="background: rgba(204,36,29,.2)"></span>Schwäche
+:::
+:::
+
+:::
+
+:::
+
+## Hugging Face + `transformers`: Wenige Zeilen Python
+
+::: {.code-text}
+`from transformers import pipeline` &nbsp;·&nbsp; `text = "Der Film ist fürchterlich inszeniert und künstlerisch unambitioniert."`
+:::
+
+::: {.code-rows}
+
+::: {.code-label .fragment fragment-index=1}
+Kategorie&shy;spezifisches Encoder-Modell
+:::
+
+::: {.fragment fragment-index=1}
+```python
+klassifikator = pipeline("sentiment-analysis",
+                         model="oliverguhr/german-sentiment-bert")
+klassifikator(text)
+```
+:::
+
+::: {.code-arrow .fragment fragment-index=1}
+:::
+
+::: {.code-out .fragment fragment-index=1}
+[{'label': '<b>neutral</b>',<br>&nbsp;'score': 0.9986}]
+:::
+
+::: {.code-sep .fragment fragment-index=2}
+:::
+
+::: {.code-label .fragment fragment-index=2}
+Aufgaben&shy;spezifisches Encoder-Modell
+:::
+
+::: {.fragment fragment-index=2}
+```python
+klassifikator = pipeline("zero-shot-classification",
+                         model="MoritzLaurer/bge-m3-zeroshot-v2.0")
+klassifikator(text, hypothesis_template="Die Tonalität des Textes ist {}",
+              candidate_labels=["positiv", "neutral", "negativ"])
+```
+:::
+
+::: {.code-arrow .fragment fragment-index=2}
+:::
+
+::: {.code-out .fragment fragment-index=2}
+'labels': ['<b>negativ</b>', 'neutral', 'positiv'],<br>'scores': [<b>0.733</b>, 0.260, 0.007]
+:::
+
+::: {.code-sep .fragment fragment-index=3}
+:::
+
+::: {.code-label .fragment fragment-index=3}
+Universelles Decoder-Modell
+:::
+
+::: {.fragment fragment-index=3}
+```python
+klassifikator = pipeline("text-generation",
+                         model="meta-llama/Meta-Llama-3.1-8B-Instruct")
+prompt = [{"role": "system", "content": "Ist dieser Text negativ, positiv oder neutral?"},
+          {"role": "user", "content": text}]
+klassifikator(prompt, max_new_tokens=50, do_sample=False)
+```
+:::
+
+::: {.code-arrow .fragment fragment-index=3}
+:::
+
+::: {.code-out .fragment fragment-index=3}
+'Dieser Text ist <b>negativ</b>. Der Verfasser kritisiert den Film als "fürchterlich" und "künstlerisch unambitioniert", […]'
+:::
+
+:::
+
+::: {.code-note .fragment fragment-index=1}
+Realer Output (gekürzt), vgl. @posslerGebrauchsfertigeOpenSource2026 [Abb. 3] – und ja: „neutral“ als Ergebnis des kategoriespezifischen Encoder-Modells zeigt, warum Validierung Pflicht ist.
+:::
+
+## llm-content-analysis.com
+
+::: {.columns}
+
+::: {.column width="54%"}
+::: {.site-shot}
+[![](img/screenshot_website.png)](https://llm-content-analysis.com)
+:::
+
+::: {.usp}
+Unser Fokus: **Einsteiger\*innenfreundlichkeit**
+
+- Schritt für Schritt – keine Vorkenntnisse nötig
+- Kommentierter Code & Notebooks zum Download
+- Workshop-Materialien für die Lehre (Folien, Übungen, Lösungen)
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="42%"}
+::: {.collection-title}
+Eine wachsende Tutorial-Sammlung
+:::
+
+::: {.tut .done}
+[✅]{.tut-icon}
+
+::: {}
+[Hugging Face `transformers` (Python)]{.tut-name} [online]{.tut-status .online}<br>
+[Felix Dietrich & Daniel Possler]{.tut-who}
+:::
+:::
+
+::: {.tut .fragment}
+[🦙]{.tut-icon}
+
+::: {}
+[Lokale LLMs mit Ollama]{.tut-name} [in Planung]{.tut-status .planned}<br>
+[Harald Sick]{.tut-who}
+:::
+:::
+
+::: {.tut .fragment}
+[🖼️]{.tut-icon}
+
+::: {}
+[Multimodale Inhaltsanalyse]{.tut-name} [in Planung]{.tut-status .planned}<br>
+[Jule Scheper & Fabienne Lind]{.tut-who}
+:::
+:::
+
+::: {.tut .fragment}
+[📦]{.tut-icon}
+
+::: {}
+[LLM-Inhaltsanalyse in R mit `ellmer`]{.tut-name} [in Planung]{.tut-status .planned}<br>
+[Yannick Winkler]{.tut-who}
+:::
+:::
+
+::: {.tut .cta .fragment}
+[➕]{.tut-icon}
+
+::: {}
+[Euer Tutorial?]{.tut-name}<br>
+[Wir freuen uns über Beiträge – sprecht uns gerne an!]{.tut-who}
+:::
+:::
+
+:::
+
+:::
+
+## {}
+
+::: {.columns}
+
+::: {.column width="55%"}
+::: {.big-text}
+Danke! 🥳
+:::
+
+::: {.center-text}
+Wir freuen uns auf die Diskussion.
+:::
+
+<br>
+
+::: {.closing-contact}
+
+::: {}
+![](img/felix.jpeg){.bio-photo}
+
+**Felix Dietrich**<br>
+JGU Mainz<br>
+felix.dietrich@uni-mainz.de
+:::
+
+::: {}
+![](img/daniel.jpg){.bio-photo}
+
+**Daniel Possler**<br>
+HMTM Hannover<br>
+daniel.possler@ijk.hmtm-hannover.de
+:::
+
+:::
+:::
+
+::: {.column width="45%" .center-text}
+::: {.qr-pair}
+
+::: {}
+![](img/qr-llm-content-analysis.svg){.qr fig-alt="QR-Code zu llm-content-analysis.com"}
+
+[Website]{.qr-label}<br>
+[llm-content-analysis.com](https://llm-content-analysis.com)
+:::
+
+::: {}
+![](img/qr-slides.svg){.qr fig-alt="QR-Code zu den Folien"}
+
+[Folien]{.qr-label}
+:::
+
+:::
+
+::: {.paper-ref}
+Possler, D., Dietrich, F., Scheper, J., Lammers, A., & Spatzenegger, A. (2026). Gebrauchsfertige, Open Source Large Language Models auf Hugging Face als Forschungsinfrastruktur für die standardisierte Inhaltsanalyse von Texten. *Publizistik*. [doi.org/10.1007/s11616-026-00942-w](https://doi.org/10.1007/s11616-026-00942-w)
+:::
+:::
+
+:::
+
+## Literatur {.scrollable}
+
+::: {#refs}
+:::
